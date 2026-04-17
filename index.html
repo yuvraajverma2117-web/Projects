@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rocket Science — Project Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #18181f;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #f0f0f8;
+  --muted: #7a7a90;
+  --accent: #e8c547;
+  --accent2: #ff6b35;
+  --teal: #3dd6c8;
+  --purple: #9b7aff;
+  --red: #ff4d6d;
+
+  --maths: #9b7aff;
+  --physics: #3dd6c8;
+  --rocketry: #ff6b35;
+  --electronics: #e8c547;
+  --tools: #3dbbff;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* — HEADER — */
+header {
+  padding: 4rem 2rem 3rem;
+  max-width: 900px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.header-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+header h1 {
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+header h1 span { color: var(--accent); }
+
+.header-meta {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.header-meta b { color: var(--text); font-weight: 400; }
+
+/* — FILTERS — */
+.filter-bar {
+  max-width: 900px;
+  margin: 2rem auto 0;
+  padding: 0 2rem;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fbtn {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .06em;
+  padding: 6px 14px;
+  border-radius: 3px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+.fbtn:hover { color: var(--text); border-color: rgba(255,255,255,0.3); }
+.fbtn.active { background: var(--accent); color: #0a0a0f; border-color: var(--accent); font-weight: 700; }
+.fbtn[data-cat="maths"].active    { background: var(--maths); border-color: var(--maths); }
+.fbtn[data-cat="physics"].active  { background: var(--physics); color: #0a0a0f; border-color: var(--physics); }
+.fbtn[data-cat="rocketry"].active { background: var(--rocketry); border-color: var(--rocketry); }
+.fbtn[data-cat="electronics"].active { background: var(--electronics); color: #0a0a0f; border-color: var(--electronics); }
+.fbtn[data-cat="tools"].active    { background: var(--tools); color: #0a0a0f; border-color: var(--tools); }
+
+/* — GRID — */
+.grid-wrap {
+  max-width: 900px;
+  margin: 2rem auto 4rem;
+  padding: 0 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+/* — CARD — */
+.card {
+  background: var(--surface);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transition: background .15s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.card.cat-maths::before       { background: var(--maths); }
+.card.cat-physics::before     { background: var(--physics); }
+.card.cat-rocketry::before    { background: var(--rocketry); }
+.card.cat-electronics::before { background: var(--electronics); }
+.card.cat-tools::before       { background: var(--tools); }
+.card:hover::before, .card.open::before { opacity: 1; }
+
+.card:hover { background: var(--surface2); }
+.card.open  { background: var(--surface2); }
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: .5rem;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -.01em;
+}
+
+.card-sub {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.when-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.when-now  { background: rgba(61,214,200,.12); color: var(--teal); border: 1px solid rgba(61,214,200,.2); }
+.when-10   { background: rgba(155,122,255,.12); color: var(--purple); border: 1px solid rgba(155,122,255,.2); }
+.when-11   { background: rgba(232,197,71,.12); color: var(--accent); border: 1px solid rgba(232,197,71,.2); }
+.when-adv  { background: rgba(255,77,109,.12); color: var(--red); border: 1px solid rgba(255,77,109,.2); }
+
+.cat-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: .75rem;
+}
+
+/* — COLLAPSED preview — */
+.card-preview {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: .25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card.open .card-preview { display: none; }
+
+/* — EXPANDED details — */
+.card-detail {
+  display: none;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.card.open .card-detail { display: block; }
+
+/* TIME BUDGET */
+.time-budget {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.time-pill {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 2px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border2);
+  color: var(--muted);
+}
+.time-pill span { color: var(--text); }
+.time-total {
+  margin-left: auto;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* STEPS */
+.steps { display: flex; flex-direction: column; gap: 0; }
+.step {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 0;
+  position: relative;
+}
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: 28px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--border2);
+}
+.step-time {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  padding-top: 4px;
+  line-height: 1.3;
+}
+.step-time b {
+  display: block;
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.step-body {
+  padding: 0 0 1rem 0;
+}
+.step-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.step-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* WHY BOX */
+.why-box {
+  margin-top: .25rem;
+  padding: .75rem 1rem;
+  background: rgba(232,197,71,.06);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 3px 3px 0;
+}
+.why-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.why-text {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* MATERIALS */
+.materials {
+  margin-top: .75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mat-chip {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+/* TOGGLE ARROW */
+.toggle-arrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: .75rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color .15s;
+}
+.card:hover .toggle-arrow { color: var(--text); }
+.card.open .toggle-arrow { color: var(--accent); }
+.arrow { display: inline-block; transition: transform .2s; }
+.card.open .arrow { transform: rotate(90deg); }
+
+/* FOOTER */
+footer {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">Rocket Science · Project Lab</div>
+  <h1>Build while<br/>you <span>learn.</span></h1>
+  <div class="header-meta">
+    <div><b id="total-count">41</b> topics</div>
+    <div><b>5</b> categories</div>
+    <div>Maths · Physics · Rocketry · Electronics · Tools</div>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <button class="fbtn active" data-cat="all">All</button>
+  <button class="fbtn" data-cat="maths">Maths</button>
+  <button class="fbtn" data-cat="physics">Physics</button>
+  <button class="fbtn" data-cat="rocketry">Rocketry</button>
+  <button class="fbtn" data-cat="electronics">Electronics</button>
+  <button class="fbtn" data-cat="tools">Tools</button>
+</div>
+
+<div class="grid-wrap" id="grid"></div>
+
+<footer>
+  <span>Made for GitHub Pages · Rocket Science Project Lab</span>
+  <span id="footer-count">41 projects listed</span>
+</footer>
+
+<script>
+const topics = [
+  {
+    cat:"maths", title:"Trigonometry", sub:"sin, cos, tan, angles", when:"now",
+    preview:"Measure a building height using only a protractor and tape measure",
+    total:45,
+    steps:[
+      {time:5, label:"Setup", desc:"Stand 5 m from a wall or tree. Mark your position with tape. Cut a simple protractor from card."},
+      {time:10, label:"Measure the angle", desc:"Look at the top of the object. Use your protractor to measure the elevation angle θ from horizontal."},
+      {time:10, label:"Calculate height", desc:"Apply h = d·tan(θ). Calculate on paper. Also compute the hypotenuse (line of sight) using h/sin(θ)."},
+      {time:10, label:"Verify with a ruler", desc:"Physically measure the object height if possible. Compute % error = |measured − calculated| / measured × 100."},
+      {time:10, label:"Extend: all 3 ratios", desc:"From the same position calculate sin, cos, tan for your angle. Draw the right triangle to scale on graph paper."}
+    ],
+    materials:["Protractor or card cutout","Tape measure","Calculator","Graph paper"],
+    why:"Every trajectory simulation, fin angle calculation, and launch pad geometry uses trigonometry. This ties the abstract formula to a physical measurement."
+  },
+  {
+    cat:"maths", title:"Vectors", sub:"direction + magnitude", when:"now",
+    preview:"Decompose projectile velocity into components and predict landing spot",
+    total:50,
+    steps:[
+      {time:5, label:"Film a ball throw", desc:"Film a ball thrown at ~45° using slow-motion on your phone. Set up a 1 m ruler in frame for scale."},
+      {time:10, label:"Extract initial velocity", desc:"Pause at frame 0. Estimate the launch speed from the distance covered in the first 3 frames. Convert to m/s."},
+      {time:10, label:"Decompose into Vx and Vy", desc:"Draw the velocity vector. Use Vx = V·cos(θ) and Vy = V·sin(θ). Calculate both components."},
+      {time:15, label:"Predict landing", desc:"Use kinematic equations: x = Vx·t, y = Vy·t − ½g·t² where y=0 at landing. Solve for t then x. Compare to actual landing spot."},
+      {time:10, label:"Vector addition", desc:"Add a crosswind vector to your velocity vector graphically (tip-to-tail). Recalculate the landing point with wind."}
+    ],
+    materials:["Smartphone with slow-mo","Ball","1 m ruler","Graph paper"],
+    why:"Thrust, drag, lift, and wind are all vectors. Decomposing them is the first step in every flight simulation and navigation algorithm."
+  },
+  {
+    cat:"maths", title:"Differentiation", sub:"rates of change", when:"now",
+    preview:"Extract instantaneous speed from a position–time graph using tangent lines",
+    total:45,
+    steps:[
+      {time:10, label:"Collect position data", desc:"Roll a ball down a ramp. Mark its position every 0.5 s using a stopwatch and chalk marks on the floor."},
+      {time:10, label:"Plot on graph paper", desc:"Draw a position (y-axis, metres) vs time (x-axis, seconds) graph. Connect the dots with a smooth curve."},
+      {time:15, label:"Draw tangent lines", desc:"At t = 0.5 s, 1.0 s, and 1.5 s draw a tangent line to the curve. Measure the rise/run of each tangent — that's instantaneous velocity at that moment."},
+      {time:10, label:"Plot velocity vs time", desc:"Plot the 3 velocity values. If it's a straight line, the acceleration is constant — confirm by computing slope = Δv/Δt."}
+    ],
+    materials:["Ball","Ramp (book + board)","Chalk or stickers","Stopwatch","Graph paper"],
+    why:"Velocity is the derivative of position. Acceleration is the derivative of velocity. The entire guidance algorithm for a rocket flight computer uses this chain."
+  },
+  {
+    cat:"maths", title:"Integration", sub:"area under curves", when:"now",
+    preview:"Calculate distance traveled by numerically integrating a speed–time curve",
+    total:50,
+    steps:[
+      {time:10, label:"Record speed data", desc:"Use a phone speedometer app (GPS Speed or similar) while cycling or riding a car. Record speed every 5 s for 2 minutes."},
+      {time:10, label:"Plot speed vs time", desc:"Draw the graph on paper. The area under the curve = total distance."},
+      {time:15, label:"Trapezoid rule", desc:"For each 5 s interval compute area = ½·(v1 + v2)·Δt. Sum all areas for total distance."},
+      {time:10, label:"Verify with GPS", desc:"Compare your integrated distance to the GPS-reported distance. Compute % error. Discuss why they differ."},
+      {time:5, label:"Apply to rocketry", desc:"Sketch a thrust-time curve for an Estes A8-3 motor. Estimate total impulse (area under curve) using the trapezoid rule."}
+    ],
+    materials:["Smartphone with GPS","Bicycle or car","Graph paper","Calculator"],
+    why:"Total impulse, fuel consumption, and delta-v budget are all integrals of time-varying quantities. Trapezoid integration is used in real flight computers."
+  },
+  {
+    cat:"maths", title:"Logarithms", sub:"ln, log base rules", when:"10",
+    preview:"Calculate delta-v for 5 rocket configurations using the Tsiolkovsky equation",
+    total:40,
+    steps:[
+      {time:5, label:"Review ln rules", desc:"Write out: ln(a·b) = ln a + ln b, ln(a/b) = ln a − ln b, ln(eˣ) = x. Compute ln(2), ln(10), ln(0.5) by hand using ln(2) ≈ 0.693."},
+      {time:15, label:"Apply to Tsiolkovsky", desc:"Use Δv = Isp·g·ln(m₀/mf). For an Isp of 100 s and g = 9.8 m/s², compute Δv for mass ratios of 1.5, 2, 3, 5, and 10."},
+      {time:10, label:"Plot Δv vs mass ratio", desc:"Plot your 5 data points on graph paper. Notice the curve — doubling the mass ratio does NOT double the Δv. Why?"},
+      {time:10, label:"Find required mass ratio", desc:"Reverse the formula: m₀/mf = e^(Δv / Isp·g). How much propellant do you need to reach 200 m/s with Isp = 100 s?"}
+    ],
+    materials:["Calculator","Graph paper","Estes motor data sheet"],
+    why:"The natural log is inescapable in rocketry — the rocket equation is built around it. Understanding why it's there (diminishing returns on mass ratio) builds real intuition."
+  },
+  {
+    cat:"maths", title:"Statistics & error", sub:"mean, variance, uncertainty", when:"11",
+    preview:"Launch a paper rocket 10 times and statistically analyze the altitude spread",
+    total:60,
+    steps:[
+      {time:10, label:"Build paper rockets", desc:"Fold 10 identical paper rockets (same size, same weight). Use a straw launcher with a fixed breath pressure mark."},
+      {time:20, label:"Launch and record", desc:"Launch all 10. Estimate max height each time by triangulation (two people, 5 m apart, each measuring the elevation angle at peak)."},
+      {time:15, label:"Statistical analysis", desc:"Compute mean (x̄), variance (σ²), and standard deviation (σ). Identify outliers (> 2σ from mean)."},
+      {time:10, label:"Error budget", desc:"List all sources of variation: breath force, launch angle, paper variation. Estimate contribution of each as a % of total variance."},
+      {time:5, label:"Normal distribution", desc:"Draw a histogram of your 10 values. Sketch a normal curve. Does your data fit? What sample size would you need for a better fit?"}
+    ],
+    materials:["A4 paper","Straw","Tape measure","Two phones for triangulation"],
+    why:"Every sensor reading, simulation output, and experimental measurement carries uncertainty. Statistical fluency separates reliable rocket data from wishful thinking."
+  },
+  {
+    cat:"physics", title:"Newton's 3 laws", sub:"F=ma, action-reaction", when:"10",
+    preview:"Build a balloon rocket on a string — measure force, mass, and acceleration",
+    total:55,
+    steps:[
+      {time:10, label:"Setup the track", desc:"Thread a straw onto a 5 m piece of fishing line. Stretch the line horizontally between two chairs. Tape a balloon to the straw."},
+      {time:10, label:"Measure thrust", desc:"Blow up the balloon to a fixed size (mark circumference with string). Hold the nozzle, hold the straw, let go — measure time to travel 5 m."},
+      {time:10, label:"Calculate acceleration", desc:"Use s = ½at² → a = 2s/t². Measure balloon mass + straw mass. Compute F = ma. This is your estimated thrust."},
+      {time:15, label:"Vary mass and repeat", desc:"Add paper clips to the straw (add mass). Repeat 3 times. Plot acceleration vs 1/mass. Verify Newton's 2nd law: slope = F."},
+      {time:10, label:"3rd law analysis", desc:"Draw the action-reaction pairs: hot gas pushed back, rocket pushed forward. Estimate exhaust velocity from balloon diameter and time to deflate."}
+    ],
+    materials:["Balloons","Fishing line 5 m","Straw","Paper clips","Stopwatch"],
+    why:"Rocket propulsion is entirely Newton's 3rd law. Balloon rockets demonstrate all three laws in sequence and are used in actual university intro courses."
+  },
+  {
+    cat:"physics", title:"Kinematics", sub:"s, u, v, a, t equations", when:"10",
+    preview:"Drop balls from 3 heights to measure g experimentally",
+    total:40,
+    steps:[
+      {time:5, label:"Setup", desc:"Find a staircase or balcony. Measure 3 drop heights: 1 m, 2 m, 3 m. Mark each with tape."},
+      {time:15, label:"Drop and time", desc:"Drop a ball from each height 5 times. Record all times. Use s = ½gt² → g = 2s/t². Average the 5 results for each height."},
+      {time:10, label:"Compare to 9.8 m/s²", desc:"Compute % error for each height. Plot g measured vs height. Does measurement accuracy improve with greater height? Why?"},
+      {time:10, label:"Apply to rocket coast phase", desc:"A rocket reaches 50 m/s at burnout at 30 m altitude. Using v² = u² − 2gs, calculate apogee altitude."}
+    ],
+    materials:["Ball bearing or dense ball","Tape measure","Stopwatch","Notepad"],
+    why:"The coast phase of every rocket flight is pure kinematics. s, u, v, a, t are your tools for predicting apogee, time of flight, and impact velocity."
+  },
+  {
+    cat:"physics", title:"Forces & free body diagrams", sub:"diagrams, equilibrium", when:"10",
+    preview:"Draw free body diagrams for 4 flight phases and compute net force in each",
+    total:40,
+    steps:[
+      {time:5, label:"Learn the 4 forces", desc:"Draw and label: Thrust (up), Weight (down), Drag (down during ascent), Lift from fins (restoring). Note directions change during descent."},
+      {time:10, label:"Liftoff FBD", desc:"Estes A8-3 motor: peak thrust ≈ 9.4 N. Rocket mass = 60 g. Draw FBD. Compute drag at v = 5 m/s (use F = ½ρv²CdA, Cd ≈ 0.75, A ≈ 0.001 m²). What is net force?"},
+      {time:10, label:"Coast phase FBD", desc:"Motor burnout. No thrust. Compute drag at v = 30 m/s. Compute weight. Draw FBD. Find net force and predict deceleration."},
+      {time:10, label:"Parachute descent FBD", desc:"Chute deployed. At terminal velocity, drag = weight. Calculate terminal velocity for a 60 g rocket with a 30 cm diameter chute (Cd = 1.5 for hemisphere)."},
+      {time:5, label:"Stability FBD", desc:"Draw a tilted rocket. Show the restoring torque from fins. Label CG and CP positions."}
+    ],
+    materials:["Estes motor data sheet","Calculator","Pencil and paper"],
+    why:"You cannot design a rocket without understanding net forces. Free body diagrams are how engineers check their work before a flight."
+  },
+  {
+    cat:"physics", title:"Momentum & impulse", sub:"p=mv, J=FΔt", when:"10",
+    preview:"Two-cart collision experiment to verify conservation of momentum",
+    total:45,
+    steps:[
+      {time:10, label:"Setup the track", desc:"Use a smooth table or floor. Two toy cars or carts of known mass. Stick a lump of clay on one (for a perfectly inelastic collision)."},
+      {time:15, label:"Elastic collision", desc:"Roll cart A (300 g, v = 0.5 m/s) into stationary cart B (300 g). Measure v of each after. Verify: m₁v₁ = m₁v₁' + m₂v₂'. Compute % momentum conserved."},
+      {time:10, label:"Inelastic collision", desc:"Add clay so they stick. Repeat. Use p_before = (m₁+m₂)·v_after. Compute KE before and after — how much energy was lost?"},
+      {time:10, label:"Impulse from motor", desc:"Look up total impulse for an Estes A8 motor (2.5 N·s). If it fires for 0.5 s, what's average thrust? How does J = FΔt = Δp apply to the rocket's momentum change?"}
+    ],
+    materials:["Two toy cars or carts","Clay","Ruler","Stopwatch or slow-mo phone"],
+    why:"Total impulse directly determines the momentum gain of your rocket. Impulse per unit mass (specific impulse) is the primary efficiency metric of every motor."
+  },
+  {
+    cat:"physics", title:"Work & energy", sub:"KE, PE, conservation", when:"10",
+    preview:"Calculate theoretical apogee from motor impulse using energy conservation",
+    total:35,
+    steps:[
+      {time:5, label:"Motor data lookup", desc:"Find Estes A8-3 motor spec sheet. Note: total impulse = 2.5 N·s, propellant mass = 3 g, average thrust = 8 N, burn time ≈ 0.5 s."},
+      {time:10, label:"Energy from impulse", desc:"Work done by motor = average force × distance during burn. Assume rocket travels 5 m during burn. W = F·d = 8 × 5 = 40 J."},
+      {time:10, label:"Apogee from energy", desc:"At apogee, KE = 0. All energy = mgh (minus drag losses). Ignore drag first: h = W / (m·g) = 40 / (0.06 × 9.8) ≈ 68 m. Note: actual apogee is ~70 m. Why is drag negligible here?"},
+      {time:10, label:"Include drag loss", desc:"Estimate drag loss using F_drag = ½ρv²CdA. At average v = 20 m/s, compute drag force and drag work over the 30 m power phase. Subtract from total energy."}
+    ],
+    materials:["Estes A8-3 data sheet","Calculator"],
+    why:"Energy conservation gives the fastest sanity check on whether your motor can reach a target altitude. Real flight sims use this before running a full numerical integration."
+  },
+  {
+    cat:"physics", title:"Pressure & fluids", sub:"Pascal, Bernoulli", when:"10",
+    preview:"Build a water rocket — vary fill ratio, measure altitude, map to Bernoulli",
+    total:75,
+    steps:[
+      {time:15, label:"Build water rocket launcher", desc:"Use a 1.5 L plastic bottle, cork with a bike valve stem, and a bicycle pump. Tape a nose cone (cardboard cone) and 3 fins to the bottle."},
+      {time:10, label:"Calibrate your altimeter", desc:"Stand at a known height (e.g. top of a 3 m wall). Measure the elevation angle to the rocket's peak from 10 m away using your trig skills."},
+      {time:20, label:"3 fill ratios", desc:"Launch at 30% water fill, 50% fill, and 70% fill — all at 50 psi. Measure peak altitude each time. Repeat 3 times per fill ratio."},
+      {time:15, label:"Bernoulli analysis", desc:"At the nozzle, pressure energy converts to kinetic energy: P + ½ρv² = constant. Estimate nozzle exit velocity from pressure (P = 50 psi = 345 kPa) and nozzle diameter (1 cm)."},
+      {time:15, label:"Thrust calculation", desc:"Thrust = ṁ·v_exit where ṁ = ρ·A·v_exit. Calculate thrust at liftoff for each fill ratio. Which fill ratio gives the longest thrust duration?"}
+    ],
+    materials:["1.5 L plastic bottle","Bicycle pump","Cork + valve stem","Cardboard fins","Tape"],
+    why:"Water rockets are a perfect introduction to fluid propulsion — Bernoulli, Pascal's principle, and thrust generation all show up in one 2-second flight."
+  },
+  {
+    cat:"physics", title:"Rotational mechanics", sub:"torque, ω, α, I", when:"11",
+    preview:"Spin a bicycle wheel to feel gyroscopic precession — then quantify it",
+    total:40,
+    steps:[
+      {time:5, label:"Setup", desc:"Remove a bicycle wheel. Hold the axle at both ends. Have someone spin it to ~2 rev/s. Measure circumference to estimate ω."},
+      {time:10, label:"Feel precession", desc:"While spinning, try to tilt the axle left/right. Notice the resistance — that's angular momentum L = Iω fighting the torque you apply."},
+      {time:15, label:"Quantify I", desc:"I = ½mR² for a solid disk (approx). Measure wheel mass and radius. Calculate I. Then L = Iω. If ω = 4π rad/s, what is L?"},
+      {time:10, label:"Relate to rocket stabilization", desc:"A spin-stabilized rocket at 10 rev/s with I = 0.001 kg·m² has L = Iω. Calculate L. How does a larger L make the rocket more resistant to tumbling?"}
+    ],
+    materials:["Bicycle wheel (removed from bike)","Scale","Ruler"],
+    why:"Gyroscopic stability is used in spin-stabilized rockets and is the physical basis of the IMU gyroscope in your avionics. Understanding L = Iω is non-negotiable."
+  },
+  {
+    cat:"physics", title:"Centre of mass", sub:"weighted average position", when:"11",
+    preview:"Build and balance a cardboard rocket to find CG — then shift it and observe",
+    total:35,
+    steps:[
+      {time:10, label:"Build a cardboard rocket", desc:"Cut a 40 cm rocket from thick cardboard: tube body, nose cone, 3 fins. Add a clay lump at the nose to simulate payload mass."},
+      {time:10, label:"Find CG by balance", desc:"Balance the rocket horizontally on a pencil/ruler edge. The balance point is your centre of gravity. Mark it with a pen. Measure from nose tip: record CG position."},
+      {time:10, label:"Shift weight and observe", desc:"Move the clay nose weight back 5 cm. Rebalance and re-mark new CG. Repeat by moving it forward 5 cm. How far does CG shift relative to clay movement? (Hint: depends on mass ratio.)"},
+      {time:5, label:"Calculate by formula", desc:"CG = (Σ mᵢ·xᵢ) / Σmᵢ. Weigh each section of the rocket. Measure distance from nose. Verify formula matches your physical balance point."}
+    ],
+    materials:["Thick cardboard","Scissors","Ruler","Clay or coins","Pencil"],
+    why:"CG must stay 1–2 calibres ahead of CP for stable flight. Shifting mass during burnout (fuel consumption) moves CG forward — this is why rockets become more stable as they burn."
+  },
+  {
+    cat:"physics", title:"Moment of inertia", sub:"I = Σmr²", when:"11",
+    preview:"Race a solid cylinder vs hollow tube down a ramp — verify I difference",
+    total:35,
+    steps:[
+      {time:5, label:"Get objects", desc:"Find: a solid wooden dowel, and a hollow PVC pipe — same outer diameter and mass if possible (add tape to the dowel to equalize mass)."},
+      {time:10, label:"Race them", desc:"Set up a 1 m ramp at 20°. Release both simultaneously from the top. Film with phone. Which reaches the bottom first? By how much?"},
+      {time:10, label:"Calculate I for each", desc:"Solid cylinder: I = ½mR². Hollow tube: I = ½m(R²+r²). With m = 0.1 kg, R = 2 cm, r = 1.5 cm — compute both I values."},
+      {time:10, label:"Predict the race outcome", desc:"Using energy conservation: mgh = ½mv² + ½Iω² with ω = v/R. Solve for v at the bottom for both. Which has higher v? Does this match the race?"}
+    ],
+    materials:["Wooden dowel","PVC pipe (similar size)","Inclined board","Stopwatch"],
+    why:"The moment of inertia of a rocket body determines how quickly it responds to corrective torques. A hollow rocket shell has higher I than a solid one of the same mass."
+  },
+  {
+    cat:"physics", title:"Angular momentum", sub:"L = Iω", when:"11",
+    preview:"Spinning stool + weights: measure RPM before and after pulling weights in",
+    total:30,
+    steps:[
+      {time:5, label:"Setup", desc:"Sit on a spinning office chair or stool. Hold two water bottles (0.5 kg each) arms extended at shoulder height."},
+      {time:5, label:"Spin up", desc:"Have someone spin you to a comfortable speed. Estimate RPM by counting rotations for 10 s."},
+      {time:10, label:"Pull weights in", desc:"While spinning, pull both bottles tightly to your chest. Count new RPM for 10 s. Compute ω₁ and ω₂ in rad/s."},
+      {time:10, label:"Verify conservation", desc:"Estimate I₁ = I_body + 2·m·r₁² and I₂ = I_body + 2·m·r₂². Compute L₁ = I₁ω₁ and L₂ = I₂ω₂. How close are they?"}
+    ],
+    materials:["Spinning stool or office chair","2 × 500 mL water bottles","Stopwatch"],
+    why:"Conservation of L means a rocket's spin rate increases as propellant (mass at the outer radius) is consumed. This affects the spin-stabilization effectiveness over the flight."
+  },
+  {
+    cat:"physics", title:"Torque", sub:"τ = r × F", when:"11",
+    preview:"Measure torque with wrenches of 3 lengths — verify τ = F·r",
+    total:35,
+    steps:[
+      {time:5, label:"Setup", desc:"Find a bolt that requires some force to turn. Get a spring scale (or use a luggage scale). Have wrenches of 3 different lengths available."},
+      {time:15, label:"Measure force at 3 lever lengths", desc:"Use r = 10 cm, 20 cm, 30 cm. Hook the spring scale at the end of each wrench. Record the force F needed to turn the bolt. Compute τ = F·r for each."},
+      {time:10, label:"Verify τ is constant", desc:"All 3 should give the same τ (same bolt resistance). If not, why? Discuss friction, angle of application (τ = r·F·sin θ)."},
+      {time:5, label:"Rocket restoring torque", desc:"If a fin creates a force of 0.5 N at 15 cm from the CG, what is the restoring torque? How does this compare to a destabilizing torque of 0.1 N·m from a 5° misalignment?"}
+    ],
+    materials:["Bolt and nut on a clamp","3 wrench extensions of different lengths","Spring scale"],
+    why:"Fins work by creating a restoring torque τ = r × F that pushes the rocket back to straight flight. The distance from fin force to CG is the lever arm."
+  },
+  {
+    cat:"physics", title:"Thermodynamics", sub:"heat, work, entropy", when:"11",
+    preview:"Measure temperature drop of a CO₂ cartridge as it empties — apply first law",
+    total:40,
+    steps:[
+      {time:5, label:"Setup", desc:"Get a small CO₂ cartridge (bike tyre inflator type). Tape a digital thermometer or NTC sensor to its surface."},
+      {time:10, label:"Empty the cartridge slowly", desc:"Release CO₂ through a small nozzle. Record temperature every 10 s as the cartridge empties. Note the drop — this can be 20–30°C."},
+      {time:10, label:"First law analysis", desc:"The gas does work expanding out of the nozzle. This work comes from internal energy → temperature drops. ΔU = Q − W. Since the cartridge is insulated (fast process), Q ≈ 0, so ΔU = −W."},
+      {time:10, label:"Apply to rocket nozzle", desc:"In a rocket nozzle, combustion gases expand through the De Laval nozzle. The same cooling happens — gas temperature drops from ~3000°C in the chamber to ~1500°C at the nozzle exit. All that energy converts to velocity (KE)."},
+      {time:5, label:"Entropy comment", desc:"Explain in your own words why the expansion is irreversible and increases entropy. Why can't the exhaust spontaneously reverse into the combustion chamber?"}
+    ],
+    materials:["CO₂ cartridge (bike type)","Digital thermometer or NTC sensor","Stopwatch"],
+    why:"The De Laval nozzle converts thermal energy to kinetic energy — a thermodynamic process. Nozzle efficiency and specific impulse are fundamentally thermodynamic quantities."
+  },
+  {
+    cat:"physics", title:"Waves & oscillations", sub:"frequency, amplitude, SHM", when:"10",
+    preview:"Build a pendulum — measure period vs length, verify T = 2π√(L/g)",
+    total:40,
+    steps:[
+      {time:5, label:"Build the pendulum", desc:"Tie a metal nut to a string. Attach to a door frame. Start with L = 25 cm. Measure from pivot to centre of mass of the nut."},
+      {time:15, label:"Measure period at 6 lengths", desc:"Use L = 25, 50, 75, 100, 125, 150 cm. For each, time 10 full oscillations and divide by 10. Record T. Keep amplitude < 10° for SHM validity."},
+      {time:10, label:"Plot T vs √L", desc:"Plot T (y-axis) vs √L (x-axis). Fit a straight line. Slope = 2π/√g. Back-calculate g from your slope."},
+      {time:10, label:"Rocket vibration link", desc:"A 40 cm rocket body tube is essentially a beam. Its natural frequency is f = (1/2π)·√(k/m). Estimate k from beam stiffness. If f matches motor vibration frequency, you get resonance — dangerous."}
+    ],
+    materials:["String","Metal nut","Door frame","Tape measure","Stopwatch"],
+    why:"Structural resonance can destroy a rocket. Knowing oscillation frequencies of your rocket body lets you avoid driving them with motor thrust oscillations."
+  },
+  {
+    cat:"physics", title:"Gravitation", sub:"g, escape velocity", when:"10",
+    preview:"Calculate escape velocity for Earth, Moon, and Mars — compare fuel needs",
+    total:35,
+    steps:[
+      {time:10, label:"Escape velocity formula", desc:"Derive from energy conservation: ½mv² = GMm/R → v_esc = √(2GM/R). For Earth: G = 6.67×10⁻¹¹, M = 5.97×10²⁴ kg, R = 6.37×10⁶ m. Calculate v_esc."},
+      {time:10, label:"Moon and Mars", desc:"Moon: M = 7.34×10²² kg, R = 1.74×10⁶ m. Mars: M = 6.39×10²³ kg, R = 3.39×10⁶ m. Compute v_esc for both."},
+      {time:10, label:"Tsiolkovsky comparison", desc:"Using Isp = 300 s and m_payload/m_total = 0.1, compute achievable Δv from Tsiolkovsky. Can you escape the Moon? Can you escape Earth?"},
+      {time:5, label:"Orbital velocity", desc:"Orbital velocity = v_esc / √2. Compute for each body. Why is staying in orbit easier than escaping?"}
+    ],
+    materials:["Calculator","Physics constant reference card"],
+    why:"Escape velocity is the hardest constraint in rocket design. Every staging decision, propellant choice, and mass budget is ultimately checked against this number."
+  },
+  {
+    cat:"rocketry", title:"Tsiolkovsky equation", sub:"Δv = Isp·g·ln(m₀/mf)", when:"11",
+    preview:"Build a spreadsheet computing Δv for 10 real rocket motors",
+    total:50,
+    steps:[
+      {time:5, label:"Understand the equation", desc:"Write Δv = ve·ln(m₀/mf) where ve = Isp·g₀. Note: Isp in seconds × 9.8 m/s² = exhaust velocity in m/s. This is the ONLY equation that tells you how fast you can go."},
+      {time:15, label:"Spreadsheet setup", desc:"Create columns: Motor name | Isp (s) | m_rocket (g) | m_propellant (g) | m₀ | mf | m₀/mf | ln(m₀/mf) | ve | Δv (m/s)."},
+      {time:15, label:"Fill in 10 motors", desc:"Use Estes A8, B6, C6, D12, E12, F39, G80, and 3 others from thrustcurve.org. All specs are public. Fill every column."},
+      {time:10, label:"Plot and analyze", desc:"Plot Δv vs Isp. Which variable matters more — higher Isp or higher mass ratio? Double Isp with same mass ratio. Double mass ratio with same Isp. Which gives bigger Δv gain?"},
+      {time:5, label:"Multi-stage calculation", desc:"Stage 1 gives Δv₁. Stage 2 (with empty stage 1 dropped) gives Δv₂. Total Δv = Δv₁ + Δv₂. Calculate for a two-stage paper design."}
+    ],
+    materials:["Spreadsheet (Excel/Google Sheets)","thrustcurve.org motor database"],
+    why:"This equation is the central constraint of ALL rocket engineering. Every design decision — propellant choice, staging, mass budget — is checked against it."
+  },
+  {
+    cat:"rocketry", title:"CP vs CG stability", sub:"1–2 calibre margin", when:"now",
+    preview:"Physical stability test: balance point vs pivot point in airflow",
+    total:50,
+    steps:[
+      {time:10, label:"Build the rocket model", desc:"Make a 40 cm cardboard rocket with a 3 cm diameter body tube, cardboard nose cone, and 3 fins (swept, 6 cm span)."},
+      {time:5, label:"Find CG", desc:"Balance horizontally on a ruler. Mark CG. Measure from nose tip. Record: CG = __ cm from nose."},
+      {time:15, label:"Find CP by swing test", desc:"Tie a string at different points along the body tube. Spin the rocket horizontally in a circle (or hold in front of a fan). The point where it flies straight WITHOUT rotating is the CP. Mark it."},
+      {time:10, label:"Measure stability margin", desc:"Stability margin = (CP_position − CG_position) / body_diameter. Calculate in calibres. Is it between 1 and 2? If < 1, rocket is unstable. If > 2, over-stable (fins too big, weathercocks into wind)."},
+      {time:10, label:"Fix if unstable", desc:"If SM < 1: add nose weight or increase fin size. Rebalance and remeasure. If SM > 2: reduce fin size. Repeat until 1 ≤ SM ≤ 2."}
+    ],
+    materials:["Cardboard","Tape","Ruler","String","Fan"],
+    why:"An unstable rocket will somersault immediately after leaving the rail. This is the single most important pre-flight check — no simulation, no launch."
+  },
+  {
+    cat:"rocketry", title:"Centre of pressure", sub:"aerodynamic force point", when:"now",
+    preview:"Find CP of 3 fin shapes experimentally using foam and a fan",
+    total:40,
+    steps:[
+      {time:10, label:"Cut 3 fin profiles", desc:"From 5 mm foam board, cut: (A) square plate 8×8 cm, (B) triangular fin with 8 cm base and 8 cm height, (C) swept-back delta fin with 45° sweep angle."},
+      {time:10, label:"Mount on a pivot rod", desc:"Push a thin metal rod through the centre of each fin. Move the rod along the fin until the fin hangs level in front of a fan — this is the CP (aerodynamic centre)."},
+      {time:10, label:"Mark and measure CP", desc:"Mark the CP position on each fin. Measure distance from leading edge. Record: square ≈ 50%, triangle ≈ 33% from leading edge, delta ≈ 25%."},
+      {time:10, label:"Build and compare to Barrowman", desc:"Use the Barrowman equation for each fin shape (CN formula). Compare predicted CP to measured CP. Compute % error."}
+    ],
+    materials:["5 mm foam board","Metal rod (knitting needle)","Box fan","Ruler"],
+    why:"CP position is what stabilises your rocket. Different fin shapes have very different CP positions — this experiment makes the abstract Barrowman numbers real."
+  },
+  {
+    cat:"rocketry", title:"Barrowman equations", sub:"CP from geometry", when:"now",
+    preview:"Calculate CP by hand from rocket geometry — verify against OpenRocket",
+    total:60,
+    steps:[
+      {time:10, label:"Measure your rocket", desc:"For your cardboard rocket, measure: nose cone length (ln), body diameter (d), fin root chord (Cr), fin tip chord (Ct), fin span (s), number of fins (N), and mid-chord sweep angle."},
+      {time:20, label:"Apply Barrowman step by step", desc:"Nose: CNα_N = 2, x̄_N = 0.466·ln. Fins: CNα_F = (1 + r/(s+r)) · (4N·s²) / (d²·(1+√(1+(2l/(Cr+Ct))²))). CP_total = (CNα_N·x̄_N + CNα_F·x̄_F) / (CNα_N + CNα_F). Work through this fully on paper."},
+      {time:15, label:"Check with OpenRocket", desc:"Enter the EXACT same geometry in OpenRocket. Read its predicted CP. Compare to your hand calculation. Compute % difference."},
+      {time:15, label:"Sensitivity analysis", desc:"In OpenRocket, change fin span by +10%. How much does CP shift? Change nose cone length by +10%. Which change moves CP more? This teaches you which design parameter to adjust."}
+    ],
+    materials:["Ruler","Calculator","OpenRocket software (free, Java)"],
+    why:"Barrowman is the mathematical foundation of all model rocket CP prediction. OpenRocket uses it — working through it by hand means you truly understand what the software is doing."
+  },
+  {
+    cat:"rocketry", title:"Drag equation", sub:"F=½ρv²CdA", when:"11",
+    preview:"Drop 4 shapes from equal height — back-calculate Cd from terminal velocity",
+    total:45,
+    steps:[
+      {time:5, label:"Make 4 identical-mass objects", desc:"Take 4 equal lumps of clay (~50 g each). Shape into: sphere, cube, cone (point down), cylinder. Keep mass equal."},
+      {time:15, label:"Drop from 3 m height", desc:"Drop each shape 5 times from exactly 3 m. Film with slow-mo phone. Measure time to impact from video. Average the 5 times."},
+      {time:15, label:"Calculate Cd", desc:"At terminal velocity: Cd = 2mg / (ρv²A). Use ρ_air = 1.225 kg/m³. Measure frontal area A for each shape. Compute Cd."},
+      {time:10, label:"Compare to textbook values", desc:"Sphere: ~0.47, cube: ~1.05, cone: ~0.5, cylinder (end-on): ~0.82. How do your values compare? What sources of error exist?"}
+    ],
+    materials:["Clay (200 g)","Ruler","Slow-mo camera","3 m drop height (staircase)"],
+    why:"Drag directly limits your rocket's altitude. A well-shaped nose cone (Cd ≈ 0.1 vs 0.75 for blunt) can double your apogee. This experiment makes that real."
+  },
+  {
+    cat:"rocketry", title:"Fin design & flutter", sub:"sweep, span, thickness", when:"now",
+    preview:"Fan flutter test: 3 fin profiles — find which fails first and why",
+    total:45,
+    steps:[
+      {time:15, label:"Cut 3 fin sets", desc:"From 1 mm cardboard cut: (A) square fin 8×8 cm (no sweep), (B) 45° swept fin 8 cm root, 4 cm tip, 6 cm height, (C) same swept shape but double thickness (2 mm cardboard). Keep span equal."},
+      {time:15, label:"Fan flutter test", desc:"Hold each fin by its root in front of a 20 cm box fan at max speed. Hold for 30 s each. Observe: does it vibrate? Bend? Flutter violently? Rate each on a scale 1–5."},
+      {time:10, label:"Measure critical flutter speed", desc:"Move fan further away to reduce air speed. Find minimum fan-to-fin distance where each starts to flutter. Closer = lower flutter speed = worse design."},
+      {time:5, label:"Design rule", desc:"Flutter condition: t/c > 0.06 where t = thickness and c = mean chord. Verify your 3 fins against this rule. Does the rule predict which fluttered first?"}
+    ],
+    materials:["1 mm cardboard","2 mm cardboard","Scissors","Box fan","Ruler"],
+    why:"Fin flutter destroyed real rockets. At high dynamic pressure, thin unsupported fins oscillate and fail within milliseconds. Sweepback moves CP forward AND reduces flutter."
+  },
+  {
+    cat:"rocketry", title:"De Laval nozzle", sub:"converging-diverging", when:"adv",
+    preview:"3D print a nozzle — observe choked flow and supersonic expansion",
+    total:90,
+    steps:[
+      {time:20, label:"Design the nozzle", desc:"In Tinkercad or Fusion 360, design a converging-diverging tube: inlet 20 mm diameter, throat 6 mm, exit 12 mm. Length 60 mm. Apply smooth cubic Bezier curves for the wall profile (not sharp angles)."},
+      {time:30, label:"3D print and assemble", desc:"Print in PETG (better heat resistance than PLA). Sand throat smooth. Attach to a 1.5 L bottle pressurized with a bicycle pump. Add a pressure gauge."},
+      {time:20, label:"Water flow test", desc:"Pump to 30 psi. Open nozzle. Observe the jet: is it coherent or spray? Choked flow (sonic at throat) gives a sharp pencil-thin jet. Below critical pressure, the jet spreads."},
+      {time:20, label:"Measure and calculate", desc:"Time how long to empty the bottle at 30 psi. Calculate average mass flow. From the throat area and throat pressure, calculate theoretical mass flow using ṁ = A·P·√(γ/RT)·(2/(γ+1))^((γ+1)/(2(γ-1))). Compare."}
+    ],
+    materials:["3D printer + PETG","Bicycle pump","Pressure gauge","1.5 L bottle","Tinkercad access"],
+    why:"Every rocket engine from model to orbital uses the De Laval nozzle. The throat creates sonic conditions that allow supersonic expansion — this is where thrust is generated."
+  },
+  {
+    cat:"rocketry", title:"Specific impulse (Isp)", sub:"efficiency in seconds", when:"11",
+    preview:"Look up 5 motors — calculate mass flow rate and thrust from Isp",
+    total:40,
+    steps:[
+      {time:10, label:"Understand Isp", desc:"Isp = F / (ṁ·g₀). Rearranged: ṁ = F / (Isp·g₀). Also, Isp = total impulse / (propellant weight in Newtons). Intuitively: 'seconds of thrust per Newton of propellant weight.'"},
+      {time:15, label:"Compute for 5 motors", desc:"From thrustcurve.org get: Estes A8 (Isp ≈ 86 s), B6 (≈ 83 s), C6 (≈ 83 s), E12 (≈ 90 s), Aerotech G80 (≈ 163 s). For each: compute average thrust, propellant mass, burn time, and verify Isp = total_impulse / (m_prop × g)."},
+      {time:10, label:"Exhaust velocity", desc:"ve = Isp × g₀. Calculate exhaust velocity for each motor. The G80 with Isp = 163 s has ve = 1598 m/s. What propellant gives that? (APCP black powder vs composite)."},
+      {time:5, label:"Build ranking table", desc:"Rank your 5 motors by Isp. What pattern do you see? How does propellant composition drive Isp? (Black powder ≈ 80 s, APCP ≈ 160–200 s, liquid H₂/O₂ ≈ 450 s)."}
+    ],
+    materials:["thrustcurve.org access","Calculator","Spreadsheet"],
+    why:"Isp is the miles-per-gallon of rocketry. Doubling Isp is equivalent to doubling your propellant mass for the same Δv. It's the most important propellant efficiency metric."
+  },
+  {
+    cat:"rocketry", title:"PID control", sub:"proportional-integral-derivative", when:"adv",
+    preview:"Build a reaction wheel inverted pendulum — tune PID gains with Arduino",
+    total:180,
+    steps:[
+      {time:20, label:"Build the pendulum", desc:"Mount an MPU-6050 on a 30 cm wooden rod pivoting at its bottom end. Attach a small DC motor + flywheel (CD disc) at the top to act as the reaction wheel."},
+      {time:20, label:"Read IMU angle", desc:"Wire MPU-6050 to Arduino. Use the DMP library to get pitch angle in degrees. Print angle to serial at 50 Hz. Verify it reads 0° when vertical and ±90° when horizontal."},
+      {time:30, label:"Implement P control first", desc:"Output = Kp × error. Set Kp = 1 first. Observe: does it oscillate? Increase Kp until it nearly holds balance but oscillates. Record this Kp_critical."},
+      {time:40, label:"Add D term", desc:"Output = Kp×error + Kd×(error − prev_error)/dt. D dampens oscillation. Tune Kd until oscillation stops. This is PD control — often enough for a pendulum."},
+      {time:30, label:"Add I term", desc:"Output += Ki × integral_of_error. I eliminates steady-state offset. Start with Ki = 0.01. Too large = wind-up oscillation. Implement integral clamping (max ±30° accumulated error)."},
+      {time:40, label:"Document gains and response", desc:"Record Kp, Ki, Kd that give best performance. Plot step response (push and release the rod — how fast does it recover?). Measure: rise time, overshoot %, settling time."}
+    ],
+    materials:["Arduino Uno","MPU-6050","Small DC motor","CD disc","L298N motor driver","9V battery","30 cm wooden rod"],
+    why:"Every gimbaled engine, grid fin, and canard on an orbital rocket runs a PID loop. The reaction wheel pendulum is the canonical intro project — SpaceX engineers built this."
+  },
+  {
+    cat:"rocketry", title:"Kalman filter", sub:"sensor fusion + noise", when:"adv",
+    preview:"Write a 1D Kalman filter in Python to clean up noisy IMU altitude data",
+    total:120,
+    steps:[
+      {time:10, label:"Collect noisy IMU data", desc:"Log MPU-6050 accelerometer Z-axis at 50 Hz for 30 s while holding the sensor still. Save as a CSV. The data should show noise around 0 m/s² but with ±0.5 m/s² random variation."},
+      {time:20, label:"Understand the 2 equations", desc:"Predict: x̂ₖ = x̂ₖ₋₁ + F·xₖ₋₁. Update: x̂ₖ = x̂ₖ⁻ + K·(zₖ − H·x̂ₖ⁻). The Kalman gain K balances trust between model and measurement. Write these in Python."},
+      {time:30, label:"1D Kalman for altitude", desc:"State = [altitude, velocity]. Process model: velocity integrates to altitude. Measurement = BMP280 altitude (noisy, slow). Accelerometer = prediction input (fast but drifts). Implement in Python with numpy."},
+      {time:30, label:"Tune Q and R matrices", desc:"Q = process noise covariance (how much do you trust the model). R = measurement noise covariance (how much do you trust the sensor). Try Q = 0.1·I and R = 2·I first. Tune until the filter is fast but not noisy."},
+      {time:30, label:"Test on real data", desc:"Log BMP280 + MPU-6050 on Arduino during a hand-toss. Run Kalman filter on the CSV in Python. Plot raw altitude vs filtered. Does the Kalman output capture apogee correctly?"}
+    ],
+    materials:["Arduino","MPU-6050","BMP280","Python + numpy","CSV data from a hand-toss"],
+    why:"Every serious flight computer uses a Kalman filter — it's the algorithm that fuses noisy GPS, barometer, and IMU data into a reliable state estimate. SpaceX, NASA, all use this."
+  },
+  {
+    cat:"electronics", title:"Ohm's law", sub:"V = IR", when:"now",
+    preview:"LED circuit with 3 resistors — measure and verify V = IR experimentally",
+    total:30,
+    steps:[
+      {time:5, label:"Build the circuit", desc:"On a breadboard: connect a 5V supply, a resistor, and an LED in series. Try R = 220Ω, 470Ω, and 1kΩ. LED forward voltage ≈ 2V."},
+      {time:10, label:"Measure V and I", desc:"Use a multimeter to measure voltage across the resistor (Vr) and current through the circuit (break the wire, insert multimeter in series). Record all 3."},
+      {time:10, label:"Verify R = Vr/I", desc:"Calculate R from your measurements. Compare to the colour-coded value. Compute % error. Why does the measured R differ from the nominal?"},
+      {time:5, label:"Design a real avionics resistor", desc:"Your buzzer draws 30 mA from 5V. What series resistor limits it to 20 mA? Show: R = (5 − Vbuzzer) / 0.020. Assume Vbuzzer = 2V."}
+    ],
+    materials:["Breadboard","5V supply or Arduino","220Ω, 470Ω, 1kΩ resistors","LED","Multimeter"],
+    why:"Every avionics schematic is built from Ohm's law. Wrong resistor = fried sensor or Arduino pin. This is the foundation everything else is built on."
+  },
+  {
+    cat:"electronics", title:"Kirchhoff's laws", sub:"KVL and KCL", when:"10",
+    preview:"Series-parallel resistor network — verify KVL loop and KCL node equations",
+    total:40,
+    steps:[
+      {time:10, label:"Build the network", desc:"Create this on a breadboard: 5V supply → R1 (1kΩ) → node A → R2 (2.2kΩ) to ground AND R3 (3.3kΩ) to ground. Two parallel branches from node A."},
+      {time:10, label:"Measure all voltages", desc:"Measure: V across R1, V across R2, V across R3, V at node A. Record all 4 values."},
+      {time:10, label:"Verify KVL", desc:"KVL: 5V = V_R1 + V_nodeA. Does it hold? Write all 3 loops. Do they each sum to 0 (with polarity signs)?"},
+      {time:10, label:"Verify KCL", desc:"Measure current through R2 and R3 separately (break each branch). Sum them. Does I_R2 + I_R3 = I_R1? This is KCL at node A."}
+    ],
+    materials:["Breadboard","5V supply","1kΩ, 2.2kΩ, 3.3kΩ resistors","Multimeter"],
+    why:"Avionics boards have 5V, 3.3V, and 1.8V rails. Voltage dividers and power distribution are designed using KVL and KCL. Debugging a short circuit requires KCL."
+  },
+  {
+    cat:"electronics", title:"MOSFETs", sub:"voltage-controlled switches", when:"now",
+    preview:"Switch a high-current LED (or motor) with an N-channel MOSFET from Arduino GPIO",
+    total:40,
+    steps:[
+      {time:5, label:"Understand the N-channel MOSFET", desc:"Gate controls drain-source channel. Vgs > Vth (~2V for logic-level MOSFET) = ON. Vgs = 0 = OFF. Use IRF540N or 2N7000 for logic-level switching."},
+      {time:10, label:"Wire the circuit", desc:"Arduino GPIO → Gate. Source → GND. Drain → LED cathode. LED anode → 5V (through 220Ω). Add a 10kΩ pull-down on Gate to GND to prevent floating gate."},
+      {time:10, label:"Test switching", desc:"Write Arduino code: digitalWrite(pin, HIGH) = LED on, LOW = off. Blink 1 Hz. Verify the LED follows the pin. Then connect a small 5V motor instead of the LED — does it switch cleanly?"},
+      {time:15, label:"Measure Vgs threshold", desc:"Connect a 0–5V pot to the Gate. Slowly increase voltage. At exactly which Vgs does the LED turn fully on? This is your Vth. Compare to the datasheet value."}
+    ],
+    materials:["Arduino","N-channel MOSFET (2N7000 or IRF540N)","10kΩ resistor","LED","220Ω resistor"],
+    why:"Pyro ejection charges, motor cutoff relays, and LED beacons on real rockets are all MOSFET-switched. The flight computer GPIO is too weak to directly drive any real load."
+  },
+  {
+    cat:"electronics", title:"Pull-up resistors", sub:"4.7kΩ on I2C lines", when:"now",
+    preview:"Connect BMP280 with and without pull-ups — observe I2C failure modes",
+    total:35,
+    steps:[
+      {time:5, label:"I2C bus basics", desc:"I2C is open-drain: devices only pull the bus LOW, they never drive it HIGH. The 4.7kΩ pull-up resistors passively pull SDA and SCL HIGH when no device is pulling low."},
+      {time:10, label:"Connect WITHOUT pull-ups", desc:"Wire BMP280 SDA→A4, SCL→A5 on Arduino. Run an I2C scanner sketch. Do you get a valid address (0x76 or 0x77)? Probably not, or it's intermittent."},
+      {time:10, label:"Add 4.7kΩ pull-ups", desc:"Add 4.7kΩ from SDA to 3.3V and from SCL to 3.3V. Run the scanner again. Now you should reliably see 0x76. Read temperature — does it work cleanly?"},
+      {time:10, label:"Logic analyser view", desc:"If available, clip a logic analyser onto SDA/SCL. Compare waveforms with and without pull-ups. Without: the rising edge is slow and rounded. With: it's sharp and fast."}
+    ],
+    materials:["Arduino","BMP280 module","4.7kΩ resistors (×2)","Breadboard","Optional: logic analyser"],
+    why:"I2C failures are the #1 cause of avionics debugging frustration. Understanding pull-ups means you'll never waste an hour wondering why your sensor isn't responding."
+  },
+  {
+    cat:"electronics", title:"PWM", sub:"pulse width modulation", when:"now",
+    preview:"Dim an LED from 0–100% — measure duty cycle on oscilloscope or logic analyser",
+    total:35,
+    steps:[
+      {time:5, label:"What is PWM", desc:"A digital signal switches between 0V and 5V rapidly. Duty cycle = time HIGH / total period. At 50% duty cycle, the average voltage is 2.5V. Frequency = 490 Hz on Arduino pins 3, 5, 6, 9, 10, 11."},
+      {time:10, label:"Arduino analogWrite", desc:"analogWrite(pin, 0) = always off. analogWrite(pin, 128) = 50% duty cycle. analogWrite(pin, 255) = always on. Control an LED — set duty cycle from 0 to 255 in steps of 25 every 200 ms."},
+      {time:10, label:"Measure with oscilloscope", desc:"Probe the PWM pin with an oscilloscope or logic analyser. At analogWrite(pin, 64), you should see 25% duty cycle. Measure: period (should be ~2 ms), on-time, off-time."},
+      {time:10, label:"Servo control via PWM", desc:"A servo expects 50 Hz PWM. 1 ms pulse = 0°, 1.5 ms = 90°, 2 ms = 180°. Write an Arduino sketch using the Servo library. Sweep from 0° to 180°. This is your TVC gimbal signal."}
+    ],
+    materials:["Arduino","LED + 220Ω","Servo motor","Oscilloscope or logic analyser (or phone app)"],
+    why:"Servo control, ESC throttle, and LED brightness are all PWM-driven. This is the language your flight computer uses to actuate physical components."
+  },
+  {
+    cat:"electronics", title:"I2C protocol", sub:"SDA, SCL, addresses", when:"now",
+    preview:"Scan the I2C bus with BMP280 + MPU-6050 both connected — read both sensors",
+    total:40,
+    steps:[
+      {time:5, label:"I2C addressing", desc:"Each I2C device has a 7-bit address (0x00 to 0x7F). BMP280 default = 0x76. MPU-6050 default = 0x68. Two devices can share the same 2 wires (SDA + SCL) because each has a unique address."},
+      {time:10, label:"Bus scan", desc:"Run the i2cscanner sketch (from Arduino examples). Connect just BMP280 — what address appears? Now add MPU-6050 — do both appear? Write down both addresses."},
+      {time:15, label:"Read both simultaneously", desc:"Write Arduino code that reads BMP280 (temperature + pressure) and MPU-6050 (ax, ay, az, gx, gy, gz) in the same loop(). Print both to serial at 10 Hz."},
+      {time:10, label:"Address conflict test", desc:"Change BMP280 to address 0x77 (pull SDO pin HIGH). Change MPU-6050 AD0 pin HIGH → address becomes 0x69. Run scanner — verify all 4 address combinations work."}
+    ],
+    materials:["Arduino","BMP280","MPU-6050","4.7kΩ pull-ups","Breadboard"],
+    why:"A real avionics board has BMP280 + MPU-6050 + magnetometer all sharing one I2C bus. Knowing address assignment and bus scanning is the first step to multi-sensor avionics."
+  },
+  {
+    cat:"electronics", title:"SPI protocol", sub:"MOSI, MISO, CLK, CS", when:"now",
+    preview:"Log BMP280 + IMU data to SD card at 50 Hz via SPI",
+    total:50,
+    steps:[
+      {time:5, label:"SPI vs I2C", desc:"SPI is faster (up to 10 MHz vs I2C at 400 kHz). Uses 4 wires: MOSI (master out), MISO (master in), CLK (clock), CS (chip select per device). Each device has its own CS line."},
+      {time:10, label:"Wire SD card module", desc:"Arduino: MOSI→11, MISO→12, CLK→13, CS→10 (use any digital pin). Use the SD library. Run the CardInfo example. Does it detect your SD card?"},
+      {time:15, label:"Data logging at 50 Hz", desc:"In loop(), read millis(), BMP280 altitude, MPU-6050 ax/ay/az. Write one CSV line per reading. Use a 20 ms delay for 50 Hz. Let it run for 30 s."},
+      {time:10, label:"Verify the log", desc:"Open the CSV on a computer. Plot altitude vs time and ax vs time. Is sampling rate actually 50 Hz? Measure time between rows."},
+      {time:10, label:"Buffer and write in bursts", desc:"SD card writes are slow — they cause jitter. Buffer 10 readings in RAM, then write all at once. Measure the improvement in timing consistency."}
+    ],
+    materials:["Arduino","SD card module","MicroSD card","BMP280","MPU-6050","USB cable + computer"],
+    why:"Every serious rocket flight computer logs to SD card. The buffer-and-burst pattern is what real avionics firmware uses to avoid data loss at high sample rates."
+  },
+  {
+    cat:"electronics", title:"BMP280 datasheet", sub:"pressure → altitude", when:"now",
+    preview:"Read raw BMP280 registers — apply compensation formula manually",
+    total:50,
+    steps:[
+      {time:10, label:"Download the datasheet", desc:"Google 'BMP280 datasheet Bosch'. Go to section 4.2.3. Find the 'readout' registers and section 8.2 for the compensation formula. This is where altitude comes from."},
+      {time:15, label:"Read raw register values", desc:"Using Wire library, read registers 0xF7-0xFC (pressure and temperature raw data). These are 20-bit values. Read calibration coefficients from 0x88-0x9F."},
+      {time:15, label:"Apply compensation formula", desc:"Implement the datasheet's integer compensation formula in Arduino code (it's given in full in the datasheet). This produces pressure in Pa. NO library — raw registers only."},
+      {time:10, label:"Convert to altitude", desc:"Altitude = 44330 × (1 − (P/P0)^(1/5.255)) where P0 = 101325 Pa (sea level). Compare your result to the library's output. Difference should be < 1 m."}
+    ],
+    materials:["Arduino","BMP280","BMP280 datasheet PDF","Breadboard"],
+    why:"When your sensor gives wrong readings mid-flight, you need to read the raw registers and compensation formula yourself. Datasheet fluency is what separates a real engineer from a library user."
+  },
+  {
+    cat:"electronics", title:"MPU-6050", sub:"6-axis IMU", when:"now",
+    preview:"Mount MPU-6050 on a cardboard rocket — identify burnout and coast from data",
+    total:50,
+    steps:[
+      {time:10, label:"Wire and calibrate", desc:"Connect MPU-6050 to Arduino. Run a calibration sketch that averages 1000 readings at rest and stores the offsets. Verify ax ≈ 0, ay ≈ 0, az ≈ +1g when flat."},
+      {time:10, label:"Log to serial at 50 Hz", desc:"Log timestamp, ax, ay, az, gx, gy, gz to serial. Use Processing or the Arduino serial plotter to see live data. Shake the sensor — do all 6 axes respond correctly?"},
+      {time:15, label:"Simulate flight phases", desc:"Tape the sensor to a water bottle. 'Launch': accelerate upward rapidly. 'Burnout': stop thrust. 'Coast': let it fall. Log all 6 axes. Save the CSV."},
+      {time:15, label:"Identify phases from data", desc:"Plot az vs time. Burnout = sharp drop in az toward 0g. Apogee = az stays near 0g. Descent = slight negative az if falling. Annotate each phase on your plot with timestamps."}
+    ],
+    materials:["Arduino","MPU-6050","Water bottle (as test stand)","Computer + serial plotter"],
+    why:"The IMU is your rocket's nervous system. Detecting apogee from accelerometer data (az → 0g) is exactly how real avionics triggers the ejection charge for the parachute."
+  },
+  {
+    cat:"electronics", title:"LoRa SX1278", sub:"long range telemetry", when:"now",
+    preview:"Two Arduino + LoRa modules — send GPS + altitude telemetry, measure range",
+    total:60,
+    steps:[
+      {time:10, label:"Wire both modules", desc:"Rocket side (TX): Arduino + LoRa SX1278 + BMP280. Ground side (RX): Arduino + LoRa SX1278 + laptop. Both: SPI wiring (SCK=13, MISO=12, MOSI=11, CS=10, RST=9, DIO0=2)."},
+      {time:10, label:"Basic ping test", desc:"Load LoRaSimpleServer on RX Arduino and LoRaSimpleSender on TX Arduino. Do they talk indoors? What RSSI (signal strength) do you get? Typical indoor RSSI: −80 to −100 dBm."},
+      {time:20, label:"Send a telemetry packet", desc:"TX transmits: packet ID, timestamp, altitude (from BMP280), ax, ay, az (from MPU-6050). Format as CSV string. RX parses and prints to serial. Log to file on the laptop."},
+      {time:20, label:"Range test", desc:"Take RX Arduino to a fixed point. Walk TX Arduino away. Log RSSI vs distance. At what distance does packet loss start? 433 MHz LoRa should reach 500–2000 m line-of-sight."}
+    ],
+    materials:["2 × Arduino","2 × LoRa SX1278 module","BMP280","MPU-6050","Laptop","Open outdoor area"],
+    why:"Ground telemetry is how you know your rocket's altitude, orientation, and position in real time. LoRa at 433 MHz gives you 1–5 km range on a 20 mW transmitter — perfect for high-power rocketry."
+  },
+  {
+    cat:"electronics", title:"Servo control", sub:"PWM, 50Hz, 1–2ms", when:"now",
+    preview:"Build a TVC gimbal mockup — map pitch error to servo angle in real time",
+    total:55,
+    steps:[
+      {time:10, label:"Build TVC gimbal", desc:"Attach a servo to a cardboard platform. Glue a 20 cm tube to the servo horn (simulating the rocket motor). This is your thrust vector control gimbal."},
+      {time:10, label:"Basic servo sweep", desc:"Use Arduino Servo library. Sweep from 0° to 180° at 1°/step, 15 ms delay. Observe movement range. A TVC system typically uses ±8° max deflection."},
+      {time:15, label:"MPU-6050 angle input", desc:"Read MPU-6050 pitch angle. If pitch > 0° (tilting right), deflect servo -5° (push nose left). If pitch < 0° (tilting left), deflect servo +5°. Implement this as a simple proportional controller."},
+      {time:20, label:"Live stabilization test", desc:"Hold the platform with one hand. Try to tilt it. The servo should counteract the tilt. Tune the proportional gain. Document the response: is it twitchy? Sluggish? Find the best gain."}
+    ],
+    materials:["Arduino","MPU-6050","Servo (SG90 or MG90S)","Cardboard","Hot glue"],
+    why:"This is exactly how SpaceX Falcon 9 TVC works — the flight computer reads IMU angle, computes error, and commands a servo. You just built a 1/1000-scale version of that system."
+  },
+  {
+    cat:"tools", title:"OpenRocket", sub:"flight simulator", when:"now",
+    preview:"Design your rocket in OpenRocket — simulate 3 motors, export and plot CSV",
+    total:60,
+    steps:[
+      {time:10, label:"Install and first run", desc:"Download OpenRocket (openrocket.info — free, Java). Install. Open a sample rocket (File → Examples). Familiarise: 3D view, component tree, simulation panel."},
+      {time:20, label:"Model your own rocket", desc:"Design a rocket matching your cardboard prototype: body tube (4 cm dia, 40 cm long), ogive nose cone (10 cm), 3 trapezoidal fins. OpenRocket shows CG and CP in real time. Adjust until stability margin = 1.5 calibres."},
+      {time:15, label:"Simulate 3 motors", desc:"Open Simulations. Add 3 runs: Estes A8-3, B6-4, C6-5. Run all. Compare: max altitude, max velocity, apogee time, descent time. Which motor gives best altitude-to-max-speed ratio?"},
+      {time:15, label:"Export and plot", desc:"Export simulation CSV for the B6-4. Open in Python or Excel. Plot: altitude vs time, velocity vs time, drag force vs time. Identify: ignition, burnout, coast, apogee, descent phases on each plot."}
+    ],
+    materials:["Computer with Java installed","openrocket.info download","Python or Excel for plotting"],
+    why:"OpenRocket uses Barrowman equations + Tsiolkovsky + 6-DOF simulation internally. Every professional model rocketeer uses it. After completing all other projects, OpenRocket ties everything together."
+  }
+];
+
+const whenLabel = {now:"Right now", 10:"Class 10", 11:"Class 11", adv:"Advanced"};
+const whenClass = {now:"when-now", 10:"when-10", 11:"when-11", adv:"when-adv"};
+
+let activeFilter = "all";
+
+function renderCards() {
+  const grid = document.getElementById("grid");
+  const list = activeFilter === "all" ? topics : topics.filter(t => t.cat === activeFilter);
+  document.getElementById("footer-count").textContent = list.length + " projects listed";
+  grid.innerHTML = "";
+  list.forEach(t => {
+    const div = document.createElement("div");
+    div.className = `card cat-${t.cat}`;
+
+    const stepRows = t.steps.map(s => `
+      <div class="step">
+        <div class="step-time"><b>${s.time}m</b></div>
+        <div class="step-body">
+          <div class="step-label">${s.label}</div>
+          <div class="step-desc">${s.desc}</div>
+        </div>
+      </div>
+    `).join("");
+
+    const mats = t.materials.map(m => `<span class="mat-chip">${m}</span>`).join("");
+
+    div.innerHTML = `
+      <div class="cat-tag">${t.cat}</div>
+      <div class="card-top">
+        <div>
+          <div class="card-title">${t.title}</div>
+          <div class="card-sub">${t.sub}</div>
+        </div>
+        <span class="when-badge ${whenClass[t.when]}">${whenLabel[t.when]}</span>
+      </div>
+      <div class="card-preview">→ ${t.preview}</div>
+      <div class="card-detail">
+        <div class="time-budget">
+          ${t.steps.map(s => `<span class="time-pill">${s.label} <span>${s.time}m</span></span>`).join("")}
+          <span class="time-total">${t.total} min total</span>
+        </div>
+        <div class="steps">${stepRows}</div>
+        <div class="why-box">
+          <div class="why-label">Why this project</div>
+          <div class="why-text">${t.why}</div>
+        </div>
+        <div class="materials">${mats}</div>
+      </div>
+      <div class="toggle-arrow"><span class="arrow">▶</span> tap to expand</div>
+    `;
+    div.addEventListener("click", () => div.classList.toggle("open"));
+    grid.appendChild(div);
+  });
+}
+
+document.querySelectorAll(".fbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    activeFilter = btn.dataset.cat;
+    document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderCards();
+  });
+});
+
+renderCards();
+</script>
+</body>
+</html>
